@@ -49,7 +49,10 @@ Then log, commit, give the 5-line summary, and tell the human the one next step:
 - `git -C projects add -A` then `git -C projects commit -m "<project>: stage N done"`
 
 ### After stage 1
-Do not ask the research questions yet. Say how many there are and that the discussion in stage 2 covers them.
+Do this before logging the stage as done.
+1. Report from `## Research log`: what was searched, why it stopped, what was not found, what is left.
+2. If anything is left, ask: "Continue the research? (yes/no)". Yes: run `researcher` again with the word "continue", then repeat from 1.
+3. Do not ask the research questions yet. Say how many there are and that the discussion in stage 2 covers them.
 
 ### Stage 2 (discussion)
 Before calling `context-analyst`, talk with the human. Ask **one question at a time**, with a short example, and react to the last answer. Follow `templates/why-chain.md`:

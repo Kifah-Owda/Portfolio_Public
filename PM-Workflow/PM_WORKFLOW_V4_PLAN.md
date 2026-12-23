@@ -1,6 +1,6 @@
 # PM Workflow v4: improvement plan
 
-**Status:** steps 1 to 3 are built (not yet tried in a real run). Steps 4 to 6 are not started.
+**Status:** steps 1 to 5 are built and the guides are updated. Still open in step 6: your review notes (`/pm-retro`), Test A and Test B.
 
 **Goal:** you always know what to do next, nothing moves on with open questions, and you see a working app you'd want to use.
 
@@ -19,7 +19,7 @@
 | Finished app | A test report | The app opens in the browser and you try it before Gate 3 |
 
 ## The steps
-Build in this order. Each step works alone, so we can stop after any of them.
+Build in this order. We can stop after any of them. Step 5 needs step 4 first, because two of its stops (the "what the app can do" list and the sample screen) are built there.
 
 ### Step 1. Clear guidance and strict gates
 **Fixes:** "I didn't know what to do" and "it let me go on with open questions".
@@ -80,40 +80,69 @@ Build in this order. Each step works alone, so we can stop after any of them.
 **You learn:** how an agent's instructions shape its output. This is the best file to practise on.
 **Check:** rerun it on the same brief and compare the two versions side by side.
 
-### Step 4. Smaller scope and better design
+### Step 4. Right-sized scope and better design
 **Fixes:** "bad look, giant buttons, too many buttons".
 
-**What went wrong:** each feature in the PRD became its own always-visible button. A full week showed up to 35 buttons: 5 on each of 7 day cards. The design also asked for large buttons everywhere, and its colours and rounded cards are a common AI look.
+**What went wrong:** each feature in the PRD became its own always-visible button. A full week showed up to 35 buttons: 5 on each of 7 day cards. The design also asked for large buttons everywhere, and its colours and rounded cards are a common AI look. Nobody asked "does this need to be here?"
 
-- The PRD has at most 5 Must items. The rest waits.
-- **Only Must items get API endpoints.** Today `api-designer.md` says every Must *and Should* story needs one, so optional ideas were built too.
-- Each endpoint names the Must item it serves. If it has none, it is removed. If the total passes about 15, the agent explains why.
-- You see a plain list of "what the app can do" instead of the technical contract, and remove what you don't want.
+There are no fixed limits on features, buttons or endpoints. The right number depends on the app, so each one needs a reason instead.
+
+**Scope**
+- Every Must item passes one test: **"Without this, does the app still solve the problem?"** If yes, it is not a Must.
+- Each Must item is one thing the user can do, on its own line, with its reason. In the first test, one Must line hid about 14 items.
+- The `challenger` questions weak reasons before Gate 2. You decide.
+- **Only Must items are built.** They alone get user stories, acceptance criteria and API endpoints. Should and Could items are listed for later, so QA does not fail the app for missing them. Today `api-designer.md` says every Must *and Should* story needs an endpoint, so optional ideas were built too.
+- Each endpoint names the Must item it serves. If it has none, it is removed.
 - The PRD answers: how soon does a new user get something useful?
-- Each screen has one main job and one main button. Rare actions go in a menu.
-- Add Anthropic's `frontend-design` skill to the three design and frontend agents.
-- Before the build, you see **one sample screen** in the browser and say yes or what to change.
-- The frontend agent takes screenshots at phone and laptop size, and fixes what looks wrong.
-- Google Stitch stays as an option.
+- After the API contract, you see a plain list of "what the app can do" instead of the technical contract, and remove what you don't want. Removing an extra reruns `api-designer`. Removing a Must item changes the approved PRD, so it goes through `/pm-back 4`.
 
-**Files:** `prd-writer.md`, `api-designer.md`, `design-prompter.md`, `frontend-dev.md`, `frontend-redesigner.md`, `templates/prd.md`, `templates/design.md`, `pm-next.md`, new `.claude/skills/frontend-design/`
+**Design**
+- The design starts from how the app is used: what people do on each screen, how often, and on what device.
+- Frequent actions stay visible and easy to reach. Rare ones can move to a menu.
+- An action repeated on every row or card needs a reason to be shown each time.
+- Add Anthropic's `frontend-design` skill to the three design and frontend agents.
+- Before the build, you see **one sample screen** in the browser. `design-prompter` writes it as `06-sample.html`. You choose: build it, change it, or design in Google Stitch instead. The build waits for your answer. Redesigns get a sample screen too.
+- The frontend agent takes screenshots of the running app at phone and laptop size, and fixes what looks wrong. It sets up Playwright (the browser testing tool) itself, and may read the backend run command in `07-build-notes.md`.
+
+**Files:**
+- Scope: `prd-writer.md`, `api-designer.md`, `challenger.md`, `templates/prd.md`, `templates/api-contract.md`
+- Design: `design-prompter.md`, `frontend-dev.md`, `frontend-redesigner.md`, `templates/design.md`, new `.claude/skills/frontend-design/` (with its `LICENSE.txt`)
+- Commands: `pm-next.md`, `pm-redesign.md`, `pm-back.md` (marks an old sample `STALE`)
+- Added while building: `templates/redesign-plan.md` (where each action goes) and `qa-tester.md` (updates a test when a redesign moves a button)
+
 **You learn:** how scope decisions turn into screens, and what a skill is.
-**Check:** redesign the first test app and count the buttons before and after.
+**Check:**
+- Design: redesign the first test app. Compare a full week on screen before and after: is every visible action one you use often?
+- Scope: a redesign cannot change the API, so run a small new idea up to the API contract. Every Must item has a reason, and every endpoint names a Must item.
 
 ### Step 5. Build without stops, then open the app
 **Fixes:** the pointless stop after the backend, and never seeing the app.
 
-- After Gate 2, one `/pm-next` runs API contract, design, build and test. It stops only for a question, your sample screen, or a failure.
-- The command waits for the backend agent, then starts the frontend agent itself.
+- After Gate 2, one `/pm-next` runs API contract, design, build and test. It stops only for a question, the "what the app can do" list, your sample screen, or a failure.
+- The command waits for the backend agent, then starts the frontend agent itself. `pm-next.md` already says this, but the run still stopped, so the wording must be firmer: an agent that finishes is not a stop, and its result starts the next step at once. The rule "Run one stage per call" is replaced.
+- Each stage is still logged and committed on its own, so a rollback stays possible.
 - New command `/pm-run` starts both parts, opens the browser and gives you 3 things to try. `/pm-run stop` closes it.
 - It runs by itself after QA. Gate 3 asks "Did you try it? What felt wrong?"
 - **An untested Must item means QA does not pass.**
-- **Apps with AI get a visible "Use AI" on/off switch.** QA tests both and gives two results: `WITHOUT AI` and `WITH AI`. If AI is a Must item, both must pass, using the real AI service.
-- If a key is needed, `/pm-next` asks you to add it to the app's `.env` file before the build. You never paste it in the chat.
+- **Apps with AI get a visible "Use AI" on/off switch.** The API contract and the design must include it, because the dev agents build only what those files say.
+- QA tests both and gives two results: `WITHOUT AI` and `WITH AI`. If AI is a Must item, both must pass, using the real AI service. The overall `QA: PASS` or `QA: FAIL` line stays at the top, because `/pm-next` and Gate 3 read it.
+- If a key is needed, `/pm-next` asks you to add it to the app's `.env` file before the build. You never paste it in the chat, and no agent prints it or writes it in a stage file.
+- **Before any key is added, `projects/.gitignore` must ignore `.env`** (but keep `.env.example`). Every stage commits all files. The first test app had its own ignore rule, but that depended on the dev agent remembering it.
+- If the key is missing or refused, `/pm-next` stops and asks you. This does not count as one of the 2 fix tries, because the dev agents cannot fix it.
 
-**Files:** `pm-next.md`, `pm-approve.md`, `qa-tester.md`, `backend-dev.md`, `frontend-dev.md`, `templates/qa.md`, new `pm-run.md`
+**Files:**
+- Commands: `pm-next.md`, `pm-approve.md`, `pm-start.md` (it writes `projects/.gitignore` on a first run), new `pm-run.md`
+- Agents: `api-designer.md`, `design-prompter.md`, `backend-dev.md`, `frontend-dev.md`, `qa-tester.md`
+- Templates: `templates/api-contract.md`, `templates/design.md`, `templates/build-notes.md`, `templates/qa.md`
+- Private: `projects/.gitignore`
+- Added while building: `pm-back.md` (passes your reason to the agent, so what felt wrong gets fixed)
 **You learn:** how stages hand over to each other through files.
-**Check:** `/pm-run` opens the first test app.
+**Check:**
+- `/pm-run` opens the first test app, and `/pm-run stop` closes it.
+- `git -C projects check-ignore` confirms that `.env` is ignored and `.env.example` is not.
+- On a small new idea with AI as a Must item: one `/pm-next` goes from Gate 2 to QA, stopping only where listed above.
+- On the same idea, without the key: it stops and asks, and uses no fix try.
+- A Must item left untested gives `QA: FAIL`.
 
 ### Step 6. Update the guide, then test
 - Update `README.md`, `CLAUDE.md` and the build brief to match.
@@ -136,4 +165,5 @@ Build in this order. Each step works alone, so we can stop after any of them.
 ## Known limits
 - The gate check finds only questions marked `[open question]`. An agent could still forget to mark one, or forget to carry one from the research into the context.
 - The extra research will take longer and use more tokens.
-- The license of the `frontend-design` skill must be checked before a copy goes into this public repo.
+- With no fixed limits on scope, an agent could stretch a reason to keep a feature. The `challenger`, Gate 2 and the sample screen are there to catch it.
+- The `frontend-design` skill is under the Apache 2.0 license. A copy may go into this public repo if its `LICENSE.txt` stays with it.

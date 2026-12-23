@@ -5,7 +5,8 @@ Problem we're solving: <copied from 04-prd.md>
 - Run:
 - Port:
 - Test:
-- Seed data:
+- Seed data: <how to start with test data in a separate database file>
+- AI key: none / `<KEY_NAME>` in `app/backend/.env` (the name only, never the key)
 - Known gaps:
 - Contract issues:
 

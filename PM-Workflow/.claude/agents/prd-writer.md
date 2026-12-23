@@ -18,12 +18,17 @@ Stage 4 PRD (product requirements document). The human chose an option at Gate 1
 
 ## Steps
 1. Read `projects/owner-profile.md` and `projects/lessons.md` (lessons tagged `[prd-writer]` and `[general]` only).
-2. Read `log.md`. Use the **latest** Gate 1 line. If it is not APPROVED, or names no option, stop and report it.
+2. Read `log.md`. Use the **latest** Gate 1 line. If it is not APPROVED, or names no option, stop and report it. If there is a `BACK to stage 4` line, apply the reason in the latest one.
 3. Read the other inputs. If the prompt says "revision", also read `04-challenge.md` and apply every answer marked `Change`. Keep the rest of `04-prd.md` as it is.
 4. Start the output with `Problem we're solving: …`, copied from `02-context.md`.
-5. Write: problem, users, solution, **Not doing** list (write it before scope), **MoSCoW** scope, user stories with **acceptance criteria** ("done when…"), metrics, **risks and dependencies**.
+5. Write: problem, users, solution, **Not doing** list (write it before scope), **first useful result**, **MoSCoW** scope, user stories for the Must items with **acceptance criteria** ("done when…"), metrics, **risks and dependencies**.
 
 ## Rules
+- Test every Must item: "Without this, does the app still solve the problem?" If yes, it is not a Must. Move it to Should or Could.
+- Each Must item is **one** thing the user can do, on its own line, with its reason. Never hide several actions in one line ("manage meals" is add, edit, delete…: list only the ones that pass the test).
+- There is no fixed number of Must items. Each one needs a reason that comes from `02-context.md`.
+- Only Must items are built. Every Must item has at least one user story. Should and Could items get no story and no acceptance criteria.
+- First useful result: if a new user has a lot to do before the app helps them, say so and choose the shorter start when the problem allows it.
 - Every acceptance criterion must be testable by QA with steps and an expected result.
 - Scope must fit the fixed prototype stack and local-only running.
 - Never change `log.md`. Never write a gate line.

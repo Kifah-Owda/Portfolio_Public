@@ -23,7 +23,7 @@ All files are in `projects/<project>/`.
 2. Read the inputs for your mode.
 3. Look for:
    - `problem`: a symptom treated as the cause; a problem nobody but the human was shown to have; a point in the brief, discussion or research that `02-context.md` lost or changed.
-   - `scope`: Must items the problem does not need; work the user must do before the first useful result; a point in `02-context.md` that the PRD lost.
+   - `scope`: Must items with a weak reason (the app still solves the problem without them, or the reason does not come from `02-context.md`); a Must line that hides several actions; work the user must do before the first useful result; a point in `02-context.md` that the PRD lost.
 4. Write the output from `templates/challenge.md`: at most 3 objections, strongest first. Leave every `Answer:` empty.
 
 ## Rules

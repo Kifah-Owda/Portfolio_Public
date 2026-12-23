@@ -1,7 +1,21 @@
-# PM AI Workflow — Build Brief for Claude Code (v3)
+# PM AI Workflow — Build Brief for Claude Code (v3, updated for v4)
 
 > Open Claude Code in the `PM-Workflow/` folder and say:
 > "Read this brief and build the whole system. Ask me before guessing anything."
+
+## What changed in v4
+The sections below describe v3. **Where they differ from this list, v4 wins.** The files in `.claude/` and `templates/` are the exact rules. The reasons are in `PM_WORKFLOW_V4_PLAN.md`.
+- **Strict gates.** A gate refuses while its file has an `[open question]`. A question can be moved to a later stage with `[later: stage N]`, and that stage waits for it. `pm_write.py` has two new checks: `check <file>` and `later <N>`.
+- **Discussion instead of a Why chain** (stage 2). It is still saved in `02-why-chain.md`.
+- **New agent 12, `challenger`** (opus, base tools). At most 3 objections before Gate 0 (`02-challenge.md`) and before Gate 2 (`04-challenge.md`). The human answers each one.
+- **Research** has a plan, a stop budget, a research log and a "continue" mode.
+- **Only Must items are built.** Each has an ID, one action and a reason. Each endpoint names its Must item. The human checks a plain list, "What the app can do", after stage 5 (log line `APP LIST: OK`).
+- **Sample screen.** Stage 6 also writes `06-sample.html`, and a redesign writes `redesign-N-sample.html`. The build waits for the human's answer.
+- **`frontend-design` skill** from Anthropic in `.claude/skills/`, used by `design-prompter`, `frontend-dev` and `frontend-redesigner`. The last two also check screenshots at phone and laptop size.
+- **One run after Gate 2.** One `/pm-next` runs stages 5 to 8 and stops only when the human is needed or something fails. Each stage is still logged and committed on its own.
+- **New command `/pm-run`** opens the app with 3 things to try, and `/pm-run stop` closes it. It runs by itself after QA passes. Answers are logged as `TRIED: …`, and Gate 3 asks for them.
+- **QA.** A Must item that was not tested means `QA: FAIL`. Apps with AI have a "Use AI" switch and two more results, `WITHOUT AI` and `WITH AI`. A missing or refused key is `BLOCKED` and does not count as a fix try.
+- **Keys** live only in `app/backend/.env`. The human puts them there. `projects/.gitignore` ignores `.env`.
 
 ## What changed in v3
 - **Public system, private projects.** The system files are public, as a portfolio piece. `projects/` has its own local git repo, which is never pushed and is ignored by the public repo.
@@ -258,6 +272,7 @@ Lessons come only from the human, through `/pm-retro`.
 - [x] 2. Thinking agents: research, project context, competitor scan, options, PRD
 - [x] 3. Build agents: design paths, frontend, backend, tech stack, QA, redesign and go-back commands
 - [ ] 4. Test: one small idea from start to finish
+- [x] 5. v4 improvements, steps 1 to 5 of `PM_WORKFLOW_V4_PLAN.md`
 
 ## Decisions made while building
 - **2026-12-17, checklist item 1:**

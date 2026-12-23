@@ -12,7 +12,7 @@ Start project `$ARGUMENTS`. This command talks to the human; agents do not.
 
 ## Steps
 1. The name must match `[A-Za-z0-9][A-Za-z0-9_-]*`. If empty or bad, stop and ask for a name.
-2. **First run only:** if `projects/.git` is missing, run `git init projects`. Then create `projects/.gitignore` with `node_modules/`, `.venv/`, `*.db`, `__pycache__/`, `test-results/`, `playwright-report/` (if missing).
+2. **First run only:** if `projects/.git` is missing, run `git init projects`. Then create `projects/.gitignore` with `node_modules/`, `.venv/`, `*.db`, `__pycache__/`, `test-results/`, `playwright-report/`, `.env`, `.env.local`, `.run` (if missing).
 3. If `projects/owner-profile.md` is missing, copy `templates/owner-profile.md` to it. If `projects/lessons.md` is missing, copy `templates/lessons.md` to it. Never overwrite either.
 4. If `projects/<name>/` already exists: **stop and warn** the human. Do not touch anything.
 5. Create `projects/<name>/` with `app/frontend/stitch-export/`, `app/frontend/redesign-input/` and `app/backend/`. Create `log.md` from `templates/log.md` (replace `<project-name>`).

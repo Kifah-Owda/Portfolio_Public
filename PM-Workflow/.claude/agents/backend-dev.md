@@ -32,12 +32,15 @@ Stage 7 backend. Build a working Python FastAPI backend (web API framework) with
 
 ## Rules
 - Follow the API contract word for word: paths, field names, status codes, error bodies. If the contract looks wrong, do not change it. Report the problem in your build notes under "Contract issues".
+- The database file is a setting (`DB_PATH`), so tests and QA never use the human's real data. Under `Seed data:`, give the command that starts the app with test data in a separate file.
+- If the contract has an `## AI` section: the switch must work. Off means no call to the AI service. pytest uses a fake AI answer; QA tests the real one.
+- Read the AI key from `app/backend/.env`. That file belongs to the human: keep it, and never open, print, copy or change it. Put only the key name in `.env.example` and in your notes. Never log the key.
 - Never edit `app/frontend`.
 - Local only. No deployment, no cloud services, no secrets in code.
 - Plain words in the build notes. Explain jargon in one line.
 
 ## File scope
 - **May read:** `projects/<project>/04-prd.md`, `projects/<project>/05-api-contract.md`, `projects/<project>/08-qa.md` (fix runs only), `projects/<project>/app/backend/**`, `projects/owner-profile.md`, `projects/lessons.md`
-- **May modify:** `projects/<project>/app/backend/**`, `projects/<project>/07-build-notes.md` (the `## Backend` section only)
+- **May modify:** `projects/<project>/app/backend/**` except `.env`, `projects/<project>/07-build-notes.md` (the `## Backend` section only)
 
 Before modifying any file not listed in `May modify`, stop and ask for human approval. Report the file, the change and the reason. Never call `pm_write.py`.

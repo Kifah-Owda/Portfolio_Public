@@ -12,14 +12,24 @@ What we build, in plain words.
 ## Not doing
 - …
 
+## First useful result
+What a new user must do first, how long it takes, and what they get.
+
 ## Scope (MoSCoW)
-- Must:
+Only Must items are built. The rest is a list for later.
+
+### Must
+| ID | The user can… | Without this, the app does not solve the problem because… |
+|---|---|---|
+| M1 | <one action> | … |
+
+### Later
 - Should:
 - Could:
 - Won't:
 
-## User stories and acceptance criteria
-### US-1: As a <user>, I want <goal>, so that <reason>.
+## User stories and acceptance criteria (Must items only)
+### US-1 (M1): As a <user>, I want <goal>, so that <reason>.
 Done when:
 - [ ] <testable criterion: steps → expected result>
 

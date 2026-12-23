@@ -21,7 +21,7 @@ Only this command writes approval lines. Never approve unless the human confirms
 | Gate 0 | `02-context.md` (problem, goal, metrics) | every `Answer:` in `02-challenge.md` is filled in, or it says `No strong objections.` If not, stop: run `/pm-next`. |
 | Gate 1 | `03-options.md` | must name one option. Note `2` or `option 2` becomes `option 2`. If missing, ask which option. |
 | Gate 2 | `04-prd.md` | same check on `04-challenge.md` |
-| Gate 3 | `08-qa.md` | first verdict must be `QA: PASS`. If FAIL, warn clearly and ask again. |
+| Gate 3 | `08-qa.md` | first verdict must be `QA: PASS`. If FAIL, warn clearly and ask again. Then ask "Did you try it?" (see below). |
 | redesign N | `redesign-N-plan.md` (Apply result) | plan must have no `BLOCKED` section, Gate 3 must be approved, and Apply result must be filled in |
 
 3. Run `python .claude/scripts/pm_write.py check <file>` (gates only). If it lists open questions, follow "Settle open questions" below, then run it again.
@@ -33,6 +33,16 @@ Only this command writes approval lines. Never approve unless the human confirms
 7. If `pm_write.py` prints an error, show it and stop.
 8. Commit: `git -C projects add -A` then `git -C projects commit -m "<project>: gate <N> approved"` (for redesign: `<project>: redesign <N> approved`).
 9. Tell the human the next step: `/pm-next`.
+
+## Did you try it? (Gate 3 only)
+Do this before step 4.
+1. If the log has a `TRIED:` line after the last `STAGE 8: DONE` line, show it and ask "Anything else that felt wrong?" Otherwise ask "Did you try it? What felt wrong?"
+2. Not tried: suggest `/pm-run` and stop. If the human wants to approve without trying, say that nobody but QA has used the app, and continue.
+3. Log a new answer in their words: `python .claude/scripts/pm_write.py log "TRIED: <answer>"`.
+4. If something felt wrong, name the way to fix it and let the human choose: approve now, or fix first.
+   - How it looks, or where a button is: approve, then `/pm-redesign`.
+   - It does not do what the PRD says: `/pm-back 7 <what>`.
+   - It should do something else: `/pm-back 4 <what>`.
 
 ## Settle open questions
 Also used by `/pm-next`. Ask **one question at a time**, in plain words. The human picks:

@@ -10,13 +10,19 @@ What changes for the user if this works?
 | Metric | Baseline | Target | How measured |
 |---|---|---|---|
 
+## What the first version must do
+- Worth opening again if: …
+- Would stop using it if: …
+
 ## Constraints
 Time, stack (React + Tailwind, FastAPI, SQLite, local only), data, people.
 
 ## Edge cases
 - …
 
-## Open questions
+## Questions
+Every question from the brief and research, plus new ones. None may be dropped.
+- <question> → <answer> (from: discussion / research)
 - [open question] …
 
-<!-- Mark evidence: [fact: source URL, date], [assumption], [open question]. About 1 page. -->
+<!-- Mark evidence: [fact: source URL, date], [assumption], [open question]. About 1 page, not counting Questions. -->

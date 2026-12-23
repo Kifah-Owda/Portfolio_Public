@@ -7,6 +7,11 @@ Run the next stage for project `$ARGUMENTS` (if empty, the name in `.active-proj
 
 **You never approve a gate.** You only check the log. A missing approval means stop and tell the human which `/pm-approve` to run.
 
+**Say first (what to expect), before anything else:**
+- What happens: name the one stage you are about to run and what it does.
+- You do: say whether you will be asked anything (discussion, objections, design path, open questions) or just wait.
+- You get: name the file it produces.
+
 ## 1. Read the state
 - Read `log.md`. For each gate, use the **latest** line starting `GATE N:`. A gate is approved only if that line says `APPROVED`.
 - A stage file is **done** if it exists and its first line is not `STALE`.
@@ -16,16 +21,20 @@ Run the next stage for project `$ARGUMENTS` (if empty, the name in `.active-proj
 |---|---|---|---|
 | 0 Brief | `/pm-start` | `00-brief.md` | none (if missing: tell the human to run `/pm-start`) |
 | 1 Research | `researcher` | `01-research.md` | none |
-| 2 Context | you (Why chain), then `context-analyst` | `02-why-chain.md` and `02-context.md` | none |
+| 2 Context | you (discussion), then `context-analyst`, then `challenger` | `02-why-chain.md`, `02-context.md` and an answered `02-challenge.md`* | none |
 | 3 Options | `ideator` | `03-options.md` | Gate 0 |
-| 4 PRD | `prd-writer` | `04-prd.md` | Gate 1 |
+| 4 PRD | `prd-writer`, then `challenger` | `04-prd.md` and an answered `04-challenge.md`* | Gate 1 |
 | 5 API contract | `api-designer` | `05-api-contract.md` | Gate 2 |
 | 6 Design | `design-prompter` | `06-design.md` and `06-design-prompt.md` | Gate 2 |
 | 7 Build | `backend-dev`, then `frontend-dev` | `07-build-notes.md` with `Run:` filled in under both `## Backend` and `## Frontend` | Gate 2 and a design path (see below) |
 | 8 QA | `qa-tester` | `08-qa.md` with `QA: PASS` | Gate 2 |
 | 9 Tech stack | `tech-stack-advisor` | `09-tech-stack.md` (or log line `STAGE 9: SKIPPED`) | Gate 3 |
 
+\* Answered = every `Answer:` is filled in, or it says `No strong objections.` Not needed if the gate after that stage (0 or 2) is already approved. If only this part is missing, run only this part.
+
 Next stage = the first stage that is not done. Check its required gate first. If the gate is not approved, stop and say: "Run `/pm-approve <N>` after you review `<file>`."
+Before running stage N, run `python .claude/scripts/pm_write.py --project <project> later N`. If it lists questions, settle them with the human ("Settle open questions" in `pm-approve.md`) and run it again. Do not start the stage until it passes.
+
 If stages 0 to 8 are done, QA passed and Gate 3 is not approved, stop and say: "Run `/pm-approve 3`."
 
 ## 3. Run the stage
@@ -35,12 +44,35 @@ After an agent returns: if it reports it needs to modify a file outside its scop
 
 Verify the output file exists and starts with the right problem line (`Problem (from brief): …` for stage 1 and 2, `Problem we're solving: …` for 3 to 9). If not, report it.
 
-Then log, commit, and tell the human the next step:
+Then log, commit, give the 5-line summary, and tell the human the one next step:
 - `python .claude/scripts/pm_write.py --project <project> log "STAGE N: DONE — <file>"`
 - `git -C projects add -A` then `git -C projects commit -m "<project>: stage N done"`
 
-### Stage 2 (Why chain)
-Before calling `context-analyst`, ask the human "why?" **one question at a time**, 3 to 5 levels, until the answer is a real user or business pain. Save the answers to `02-why-chain.md` from `templates/why-chain.md`. Log one line (`STAGE 2: why chain saved`). Then call `context-analyst`.
+### After stage 1
+Do not ask the research questions yet. Say how many there are and that the discussion in stage 2 covers them.
+
+### Stage 2 (discussion)
+Before calling `context-analyst`, talk with the human. Ask **one question at a time**, with a short example, and react to the last answer. Follow `templates/why-chain.md`:
+1. Two whys, for the motive.
+2. The four product questions.
+3. Every question in `00-brief.md` and every `[open question]` in `01-research.md`. If an earlier answer already settles one, say so and check. "I don't know" is fine: save it as `not answered`.
+4. Say "Here is what I understood. What did I get wrong?" with a short summary. Correct it until the human agrees.
+
+- Weak or vague answer ("it's annoying", "make it easier"): ask one follow-up for a real example. If still vague, save it and move on. The human may skip any question.
+- Save to `02-why-chain.md` after each answer. Fix spelling only; meaning and wording stay theirs.
+- If the file exists but `What I understood` is empty, the discussion was cut off: continue from the first empty answer.
+
+Log `STAGE 2: discussion saved`, then call `context-analyst`.
+
+When it returns, compare: every question from `00-brief.md` and `01-research.md` must be under `## Questions` in `02-context.md`. If any is missing, run `context-analyst` again and name the missing ones. Then run the challenge.
+
+### Challenge (stages 2 and 4)
+1. Run `challenger`: mode `problem` after stage 2, mode `scope` after stage 4. It writes `02-challenge.md` or `04-challenge.md`.
+2. Show the objections **one at a time**, each with its simpler alternative. The human picks: **change it**, or **keep it** and say why. Never pick for them or argue back.
+3. Save each choice on its `Answer:` line, as `Change: <what>` or `Keep: <reason>`.
+4. If anything changed, rerun `context-analyst` (stage 2) or `prd-writer` (stage 4) with the word "revision". For stage 2, compare the questions again. Do not run `challenger` a second time.
+
+Only then log the stage as done.
 
 ### After stage 6: design path
 Show the human `06-design.md`. Ask: "A: Claude builds the frontend from these specs (default), or B: you design in Google Stitch?"
@@ -50,6 +82,7 @@ Show the human `06-design.md`. Ask: "A: Claude builds the frontend from these sp
 - A design path line counts only if it comes after the last `STAGE 6: DONE` line. Otherwise ask again.
 
 ### Stage 7 (build)
+- First run `python .claude/scripts/pm_write.py --project <project> check 05-api-contract.md`. If it lists open questions, settle them ("Settle open questions" in `pm-approve.md`) before any dev agent runs.
 - If `07-build-notes.md` is `STALE`, tell `backend-dev` to recreate it fresh from `templates/build-notes.md` (no STALE line), then `frontend-dev` fills its section.
 - Run `backend-dev` first, wait, then `frontend-dev`. Tell `frontend-dev` the design path.
 

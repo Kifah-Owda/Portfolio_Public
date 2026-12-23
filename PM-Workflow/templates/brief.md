@@ -1,6 +1,6 @@
 # Brief — <project-name>
 
-<!-- Written by /pm-start from the human's answers, in the human's own words. Do not rewrite. -->
+<!-- Written by /pm-start from the human's answers, in the human's own words. Fix spelling only, do not rewrite. -->
 
 ## Problem (in my words)
 What is wrong, or what do I want?

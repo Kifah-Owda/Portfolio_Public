@@ -7,6 +7,10 @@ Usage:
   pm_write.py [--project NAME] redesign <N> approved "<note>"
   pm_write.py lesson "<tag>" "<text>"
   pm_write.py [--project NAME] stale <file>
+  pm_write.py [--project NAME] check <file>    fails if the file has [open question]
+  pm_write.py [--project NAME] later <0-9>     fails if a question was moved to that stage
+
+A gate cannot be approved while its file has [open question].
 
 Without --project, the project named in .active-project is used.
 """
@@ -20,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]  # PM-Workflow/
 PROJECTS = ROOT / "projects"
 AGENTS_DIR = ROOT / ".claude" / "agents"
 LESSONS_MAX_LINES = 30
+GATE_FILES = {0: "02-context.md", 1: "03-options.md", 2: "04-prd.md", 3: "08-qa.md"}
+OPEN_QUESTION = r"\[open question[^\]]*\]"
 
 
 def die(msg):
@@ -57,6 +63,40 @@ def append(path, line):
         f.write(line + "\n")
 
 
+def marked(path, pattern):
+    """Lines of a stage file that match pattern. Template comments do not count."""
+    if not path.is_file():
+        die(f"no such file: {path.name}")
+    body = path.read_text(encoding="utf-8-sig")
+    body = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), body, flags=re.DOTALL)
+    return [f"  {path.name}:{i}: {line.strip()}"
+            for i, line in enumerate(body.split("\n"), 1)
+            if re.search(pattern, line, re.IGNORECASE)]
+
+
+def require_settled(path):
+    found = marked(path, OPEN_QUESTION)
+    if found:
+        die("open questions must be settled first:\n" + "\n".join(found))
+
+
+def cmd_check(a):
+    d = project_dir(a.project)
+    require_settled(d / a.file)
+
+
+def cmd_later(a):
+    d = project_dir(a.project)
+    found = []
+    for f in sorted(d.glob("*.md")):
+        # STALE files get rewritten, and log.md only records history
+        if f.name == "log.md" or f.read_text(encoding="utf-8-sig").startswith("STALE"):
+            continue
+        found += marked(f, rf"\[later:\s*stage {a.n}\]")
+    if found:
+        die(f"questions moved to stage {a.n} must be settled first:\n" + "\n".join(found))
+
+
 def cmd_log(a):
     d = project_dir(a.project)
     event = " ".join(a.event.split())
@@ -72,6 +112,11 @@ def cmd_gate(a):
     note = clean(a.note, "note")
     if a.n == 1 and a.state == "approved" and not re.search(r"\boption \d+\b", note):
         die("GATE 1 note must name the option, e.g. 'option 2'")
+    if a.state == "approved":
+        f = d / GATE_FILES[a.n]
+        require_settled(f)
+        if f.read_text(encoding="utf-8-sig").startswith("STALE"):
+            die(f"{f.name} is STALE, rerun its stage first")
     line = f"GATE {a.n}: {a.state.upper()} — {note} — {datetime.now():%Y-%m-%d}"
     append(d / "log.md", line)
 
@@ -141,6 +186,14 @@ def main():
     s = sub.add_parser("stale")
     s.add_argument("file")
     s.set_defaults(fn=cmd_stale)
+
+    s = sub.add_parser("check")
+    s.add_argument("file")
+    s.set_defaults(fn=cmd_check)
+
+    s = sub.add_parser("later")
+    s.add_argument("n", type=int, choices=range(10))
+    s.set_defaults(fn=cmd_later)
 
     a = p.parse_args()
     a.fn(a)

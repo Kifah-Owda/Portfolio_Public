@@ -3,13 +3,13 @@
 A multi-agent PM workflow. A PM job (client ask, feature idea, problem) goes in. Research, problem framing, 3 options, a PRD and a local prototype come out. Agents draft; the human PM decides. Local dev only, no deployment.
 
 ## Stages
-0 Brief → 1 Research → 2 Context (Why chain) → **[Gate 0]** → 3 Options → **[Gate 1]** → 4 PRD → **[Gate 2]** → 5 API contract → 6 Design → *(human picks design path A or B)* → 7 Backend + Frontend → 8 QA → **[Gate 3]** → 9 Tech stack (optional)
+0 Brief → 1 Research → 2 Context (discussion) → **[Gate 0]** → 3 Options → **[Gate 1]** → 4 PRD → **[Gate 2]** → 5 API contract → 6 Design → *(human picks design path A or B)* → 7 Backend + Frontend → 8 QA → **[Gate 3]** → 9 Tech stack (optional)
 
 - Path A (default): Claude builds the frontend from `06-design.md`. Path B: the human designs in Google Stitch and confirms the export before stage 7.
 - If QA fails, stage 7 reruns in fix-only mode, at most 2 tries, then ask the human.
 
 ## Where the human must approve
-- **The human** writes the brief, answers the Why chain, picks the design path, and approves every gate.
+- **The human** writes the brief, answers the discussion and the `challenger`'s objections, picks the design path, and approves every gate.
 - **Gates 0–3** must be approved with `/pm-approve` before the next stage runs. `/pm-next` checks the log, not the agents. Missing approval → stop and tell the human.
 - **Redesign** needs plan approval and then `/pm-approve redesign N`.
 - Gate line format (latest line per gate wins):
@@ -27,6 +27,9 @@ A multi-agent PM workflow. A PM job (client ask, feature idea, problem) goes in.
 9. Plain words. Explain any jargon in one line.
 
 ## Rules for commands
+- Before anything else, read the `[general]` lines in `projects/lessons.md` (skip if missing).
+- Open with the command's "what to expect" note. End with exactly **one** next action.
+- Report results in 5 lines at most: what we learned, what was decided, what is still open. Link the file.
 - Only commands talk to the human; subagents can't ask questions while they run.
 - `log.md` is append-only. Write the log, gates, lessons and `STALE` marks only through `.claude/scripts/pm_write.py`.
 - Act on the project in `.active-project` unless a `<name>` is given.
@@ -42,7 +45,7 @@ A multi-agent PM workflow. A PM job (client ask, feature idea, problem) goes in.
 | `.active-project` | current project name | local |
 | `projects/` | own local git repo, never pushed, ignored by the public repo | **private** |
 | `projects/owner-profile.md`, `projects/lessons.md` | real profile and lessons | private |
-| `projects/<name>/` | `log.md`, stage files `00-brief.md` … `09-tech-stack.md`, `02-why-chain.md`, `06-design.md`, `06-design-prompt.md`, `07-build-notes.md`, `redesign-N-plan.md` | private |
+| `projects/<name>/` | `log.md`, stage files `00-brief.md` … `09-tech-stack.md`, `02-why-chain.md` (discussion), `02-challenge.md`, `04-challenge.md`, `06-design.md`, `06-design-prompt.md`, `07-build-notes.md`, `redesign-N-plan.md` | private |
 | `projects/<name>/app/` | `backend/` (FastAPI + SQLite), `frontend/` (React Vite + Tailwind), `frontend/stitch-export/`, `frontend/redesign-input/` | private |
 
 Full spec: `PM_WORKFLOW_BUILD_BRIEF.md`.

@@ -7,6 +7,11 @@ Redesign the frontend of project `$ARGUMENTS` (if empty, the name in `.active-pr
 
 Do **not** restart the PM workflow. Do not rerun research, context, ideation, PRD writing or backend development.
 
+**Say first (what to expect), before anything else:**
+- What happens: I plan a new frontend design, apply it after your yes, then test it. The backend stays as is.
+- You do: give a design reference and approve the plan.
+- You get: an updated app, ready for `/pm-approve redesign N`.
+
 ## Steps
 0. Read `log.md`. If Gate 3 is not approved (latest `GATE 3:` line is not `APPROVED`), stop and tell the human to finish the workflow and run `/pm-approve 3`. Redesign number N = highest existing `redesign-N-plan.md` + 1 (1 if none). If the last redesign has no `REDESIGN N: APPROVED` line, ask the human whether to continue it or start a new one.
 1. Ask the human whether they have a new Stitch export or want to use another design reference (screenshots, a URL, notes). Save it in `app/frontend/redesign-input/`. Check the folder has files.

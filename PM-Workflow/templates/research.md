@@ -29,7 +29,7 @@ What do they use today? Why do they stay with it?
 ## Research log
 **Plan:** what to find out, why, what to search.
 **Done:** searches: N of 15. Pages opened: N of 15.
-**Stopped because:** enough / budget.
+**Stopped because:** <!-- enough or budget. Fill in last. -->
 **Searched and not found:** …
 **Left to search:** …
 

@@ -20,7 +20,7 @@ Run the next stage for project `$ARGUMENTS` (if empty, the name in `.active-proj
 | Stage | Agent / who | Done when | Needs approved before it runs |
 |---|---|---|---|
 | 0 Brief | `/pm-start` | `00-brief.md` | none (if missing: tell the human to run `/pm-start`) |
-| 1 Research | `researcher` | `01-research.md` | none |
+| 1 Research | `researcher` | `01-research.md`, with `Stopped because:` filled in if it has a `## Research log` | none |
 | 2 Context | you (discussion), then `context-analyst`, then `challenger` | `02-why-chain.md`, `02-context.md` and an answered `02-challenge.md`* | none |
 | 3 Options | `ideator` | `03-options.md` | Gate 0 |
 | 4 PRD | `prd-writer`, then `challenger` | `04-prd.md` and an answered `04-challenge.md`* | Gate 1 |
@@ -47,6 +47,9 @@ Verify the output file exists and starts with the right problem line (`Problem (
 Then log, commit, give the 5-line summary, and tell the human the one next step:
 - `python .claude/scripts/pm_write.py --project <project> log "STAGE N: DONE — <file>"`
 - `git -C projects add -A` then `git -C projects commit -m "<project>: stage N done"`
+
+### Stage 1 (research)
+If `01-research.md` has a `## Research log` but `Stopped because:` is empty, the research was cut off. Tell the human, then run `researcher` with the word "continue".
 
 ### After stage 1
 Do this before logging the stage as done.

@@ -1,6 +1,6 @@
 # PM Workflow v4: improvement plan
 
-**Status:** steps 1 and 2 are built (not committed, not yet tried in a real run). Steps 3 to 6 are not started.
+**Status:** steps 1 to 3 are built (not yet tried in a real run). Steps 4 to 6 are not started.
 
 **Goal:** you always know what to do next, nothing moves on with open questions, and you see a working app you'd want to use.
 

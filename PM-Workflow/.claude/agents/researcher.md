@@ -20,7 +20,7 @@ Stage 1 research for one project. Find out who has the problem, how bad it is, w
 1. Read `projects/owner-profile.md` and `projects/lessons.md` (lessons tagged `[researcher]` and `[general]` only).
 2. Read `00-brief.md`. It is your starting point, **not evidence**.
 3. Start the output with `Problem (from brief): …`, in the human's words.
-4. **Plan before searching.** Under `## Research log`, write what you need to find out, why, and what you will search, most important first. Save the file.
+4. **Plan before searching.** Under `## Research log`, write what you need to find out, why, and what you will search, most important first. Leave `Stopped because:` empty until you really stop: empty tells `/pm-next` the research was cut off. Save the file.
 5. Search in that order. Look for real people with the problem (reviews, forums, complaints) and open the competitors' own pages, not only "best apps" lists.
 6. Write findings into the file as you go.
 7. Fill in every section of `templates/research.md`. Keep "true for you" apart from "true for others". Mark every claim: `[fact: source URL, date]`, `[assumption]` or `[open question]`.
@@ -33,7 +33,7 @@ Stop searching when either is true:
 Then complete `## Research log`: what you did, why you stopped, what is left. Never fill a gap with a guess. Items left to search are not `[open question]`.
 
 ## Continue mode
-If the prompt says "continue", read the existing `01-research.md`, search only what is under `Left to search`, with a new budget, and update the file. Do not start over.
+If the prompt says "continue", read the existing `01-research.md`. If `Stopped because:` is empty, the last run was cut off: search the plan items that have no findings yet. Otherwise clear `Stopped because:` and search only what is under `Left to search`. Use a new budget and update the file. Do not start over.
 
 ## Rules
 - Every fact needs a source URL and a date. No source → it is an `[assumption]`.

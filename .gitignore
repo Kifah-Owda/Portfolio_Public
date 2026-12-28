@@ -1,3 +1,6 @@
 # PM-Workflow: private, never push
 PM-Workflow/projects/
 PM-Workflow/PM_WORKFLOW_BUILD_BRIEF_v2.md
+
+# Airbnb data: reviews.csv is over the GitHub 100 MB file limit
+Airbnb_sentiment/*.csv
